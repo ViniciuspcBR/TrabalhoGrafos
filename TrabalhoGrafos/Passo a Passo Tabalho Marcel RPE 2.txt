@@ -1,0 +1,181 @@
+Teste 1.1 — Pasta C:\Teste não existe
+
+Renomeia C:\Teste para C:\Teste1, e C:\Teste\Configuracao para Configuracao1;
+Roda o Main;
+Vai abrir Opções > Configurações > clica SALVAR;
+Msg de erro "Pasta C:\Teste não encontrada. Crie-a manualmente.";
+Renomeia de volta para C:\Teste e C:\Teste\Configuracao.
+
+
+Teste 1.2 — Sem o config.txt
+
+Renomeia C:\Teste\Configuracao\config.txt para config1.txt;
+Roda o Main;
+Opções > Configurações > SALVAR;
+Aviso: "Arquivo config.txt não encontrado em C:/Teste/Configuracao";
+Renomeia de volta para config.txt.
+
+
+Teste 1.3 — config.txt em branco
+
+Abre C:\Teste\Configuracao\config.txt no Bloco de Notas;
+Apaga todo o conteúdo e salva vazio;
+Roda o Main > Configurações > SALVAR;
+Aviso: "Arquivo config.txt está em branco";
+Coloque o conteúdo original:
+Processado=C:\Teste\Processado
+Não Processado=C:\Teste\NaoProcessado
+
+
+Teste 1.4 — config.txt sem a linha 2
+
+Abre o config.txt, deixa só a linha 1:
+Processado=C:\Teste\Processado
+Roda o Main > Configurações > SALVAR;
+Aviso: "Arquivo config.txt incompleto: falta a linha 'Não Processado'.";
+Restaura as duas linhas.
+
+
+Teste 1.5 — Separador @ no lugar de =
+
+Abre o config.txt, troca os = por @:
+Processado@C:\Teste\Processado
+Não Processado@C:\Teste\NaoProcessado
+Roda o Main > Configurações > SALVAR;
+Aviso: "Formato inválido no config.txt. Use '=' como separador.";
+Restaura os =.
+
+
+Teste 1.6 — NN inválido no header
+
+Cria C:\Teste\rota01.txt com:
+00XX50
+01A=B
+02A;B=50
+09RC=1;RP=1;50
+Roda o Main > clica "Processar arquivos agora";
+Msg no log: "Motivo: Número total de nós inválido. Encontrado: 'XX'" e arquivo vai para NaoProcessado.
+
+
+Teste 1.7 — SP errado no header
+
+Cria C:\Teste\rota01.txt com:
+0002999
+01A=B
+02A;B=50
+09RC=1;RP=1;50
+Processa;
+Msg: "Soma dos pesos difere. Valor do Registro HEADER = 999 e Soma dos Pesos = 50".
+
+
+Teste 1.8 — Header com caracteres a mais
+
+Cria C:\Teste\rota01.txt com:
+001234567890
+01A=B
+02A;B=50
+09RC=1;RP=1;50
+Processa;
+Msg: "Motivo: Header inválido: tamanho fora do esperado".
+
+
+Teste 1.9 — Conexão com número no lugar de letra
+
+Cria C:\Teste\rota01.txt com:
+0002050
+011=B
+02A;B=50
+09RC=1;RP=1;50
+Processa;
+Msg: "Motivo: Resumo de conexões inválido: origem '1' deve ser letra(s)".
+
+
+Teste 2.0 — RC do trailer diferente
+
+Cria C:\Teste\rota01.txt com:
+0002050
+01A=B
+02A;B=50
+09RC=5;RP=1;50
+Processa;
+Msg: "Motivo: Número de linhas do Resumo de Conexão diferente do Trailer. Trailer indica RC=5, mas foram encontradas 1 linhas".
+
+
+Teste 2.1 — RP do trailer diferente
+
+Cria C:\Teste\rota01.txt com:
+0002050
+01A=B
+02A;B=50
+09RC=1;RP=5;50
+Processa;
+Msg: "Motivo: Número de linhas do Resumo de Pesos diferente do Trailer. Trailer indica RP=5, mas foram encontradas 1 linhas".
+
+
+Teste 2.2 — Arquivo válido
+
+Cria C:\Teste\rota01.txt com:
+0008173
+01A=B
+01A=D
+01B=C
+01B=E
+01C=G
+01D=E
+01E=F
+01E=G
+02A;B=15
+02A;D=20
+02B;C=13
+02B;E=50
+02C;G=15
+02D;E=30
+02E;F=10
+02E;G=20
+09RC=8;RP=8;173
+Processa;
+Msg: "✓ rota01.txt → Processado".
+
+Teste 2.3 — Arquivo novo válido após 10 seg.
+Professor falou que não seria necessário.
+
+Teste 2.4 — Vários arquivos juntos
+
+Coloca em C:\Teste ao mesmo tempo:
+rota01.txt — o válido do teste 2.2:
+0008173
+01A=B
+01A=D
+01B=C
+01B=E
+01C=G
+01D=E
+01E=F
+01E=G
+02A;B=15
+02A;D=20
+02B;C=13
+02B;E=50
+02C;G=15
+02D;E=30
+02E;F=10
+02E;G=20
+09RC=8;RP=8;173
+rota02.txt — com header inválido:
+00XX50
+01A=B
+02A;B=50
+09RC=1;RP=1;50
+rota03.txt — soma dos pesos errada:
+0002999
+01A=B
+02A;B=50
+09RC=1;RP=1;50
+rota04.txt — RC do trailer errado:
+0002050
+01A=B
+02A;B=50
+09RC=5;RP=1;50
+Processa;
+Esperado: rota01 vai para Processado, rota02, rota03 e rota04 vão para NaoProcessado, sem travar.
+
